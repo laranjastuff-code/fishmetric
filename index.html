@@ -98,6 +98,11 @@ nav a[href="#registar"].on{background:none;color:var(--or)}
 #entrada p{margin:0 0 24px;font-weight:200;font-size:1.05rem;letter-spacing:.2em;text-align:center;white-space:nowrap}#entrada input,#entrada button{max-width:260px;text-align:center}#entrada button{background:#fff}
 @keyframes subir{from{opacity:0;transform:translateY(16px)}}@keyframes encher{from{transform:scaleX(0)}}@keyframes sair{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#carregar{display:none}.pag.on{animation:none}}
+.step{display:flex;gap:8px;align-items:center}.step input{text-align:center;margin:0;width:100%;min-width:0;flex:1;padding:12px 2px;font-size:1.1rem}.step button{width:40px;height:46px;padding:0;font-size:1.5rem;flex:none}
+.lb{display:block;color:var(--soft);margin-bottom:6px;font-size:.9rem}
+.sem{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln)}.sem b{min-width:74px}.sem .nota{margin-left:auto;font-size:1.1rem;padding:2px 12px}
+.ondas span+span{margin-top:0;font-size:.7rem}
+#semana a{display:block;margin-top:10px;color:var(--cy);font-weight:600;text-decoration:none}
 </style>
 </head>
 <body>
@@ -107,27 +112,31 @@ nav a[href="#registar"].on{background:none;color:var(--or)}
 <header><i class="logo" role="img" aria-label="Fishmetric"></i><button id="perfil" aria-label="Perfil"><svg viewBox="0 0 24 24" fill="none" stroke="#04202e" stroke-width="2.4"><circle cx="12" cy="7" r="4"/><path d="M5 22v-3a7 7 0 0 1 14 0v3"/></svg></button></header>
 <section id="editar" hidden><div id="ficha"></div><label>Endereço do Google Sheets<input id="folha" type="url" placeholder="https://script.google.com/macros/s/…/exec"></label><button id="enviar">Enviar para a folha</button><p id="estado" role="status"></p><label>O teu nome<input id="meunome"></label><p>Os registos ficam neste navegador. Exporta uma cópia de vez em quando.</p><button id="exp">Exportar dados</button> <label style="margin-top:10px">Importar cópia<input type="file" id="imp" accept=".json"></label></section>
 <div class="pag" id="inicio"><p id="ola"></p><div id="destaque" class="destaque"></div><div class="painel"><div id="visao" class="resumo"></div></div>
+<h2><span>esta semana</span></h2><section id="semana"><small>A analisar a previsão…</small></section>
 <h2><span>últimas pescarias</span></h2><section id="recentes"></section>
 <h2><span>modalidades</span></h2><section id="topo"></section>
 <h2><span>actividade</span></h2><section id="meses" class="meses"></section>
 <a class="nova" href="#registar">+ Nova pescaria</a></div>
-<div class="pag" id="registar"><h2><span>nova pescaria</span></h2><section>
-<div><label>Dia<input type="date" id="dia"></label></div>
-<div class="row"><label>Início<input type="time" id="hora" value="07:00"></label><label>Fim<input type="time" id="fim" value="10:00"></label></div>
-<label>Zona (cidade ou vila)<input id="zona" list="zonas" placeholder="Começa a escrever…" autocomplete="off"></label><div id="sugestoes"></div>
+<div class="pag" id="registar"><h2><span>nova pescaria</span></h2>
+<section><label>Dia<input type="date" id="dia"></label>
+<div class="row"><label>Início<input type="time" id="hora" value="07:00"></label><label>Fim<input type="time" id="fim" value="10:00"></label></div></section>
+<h2><span>onde</span></h2><section>
+<label>Zona (cidade ou vila)<input id="zona" placeholder="Começa a escrever…" autocomplete="off"></label><div id="sugestoes"></div>
 <button id="gps">Estou aqui</button>
 <label style="margin-top:10px">Pesqueiros já guardados<select id="guardados"></select></label>
 <label>Nome do pesqueiro<input id="local" placeholder="Ex.: Molhe sul"></label>
 <small>Toca no mapa para marcar o sítio exato.</small><div id="mapa"></div>
-<input type="hidden" id="lat"><input type="hidden" id="lon">
-<label>Técnica de pesca<select id="tecnica"><option>Surfcasting</option><option>Spinning</option><option>Boia</option><option>Chumbadinha</option><option>Fundo</option><option>Jigging</option><option>Corrico</option><option>Outra</option></select></label>
-<div class="row" style="margin-top:10px"><label>Peixes apanhados (0 = grade)<input type="number" min="0" id="num" value="0"></label><label>Dos quais devolvidos<input type="number" min="0" id="dev" value="0"></label></div>
-<div class="row"><label>Até 1 kg<input type="number" min="0" id="kg1" value="0"></label><label>Mais de 1 kg<input type="number" min="0" id="kg2" value="0"></label></div>
-<div class="row"><label>Espécies<input id="especies" placeholder="robalo, sargo"></label><label>Isca<input id="isca" list="iscas" placeholder="ex.: camarão"></label></div><datalist id="iscas"></datalist>
-<label>Notas<input id="notas"></label>
-<button class="main" id="guardar">Guardar pescaria</button>
-<p id="msg" role="status"></p>
-</section>
+<input type="hidden" id="lat"><input type="hidden" id="lon"></section>
+<h2><span>como</span></h2><section>
+<label>Técnica de pesca<select id="tecnica"><option>Surfcasting</option><option>Spinning</option><option>Peão</option><option>Boia</option><option>Chumbadinha</option><option>Fundo</option><option>Jigging</option><option>Corrico</option><option>Outra</option></select></label>
+<div class="row"><label>Isca<input id="isca" list="iscas" placeholder="ex.: camarão"></label><label>Espécies<input id="especies" placeholder="robalo, sargo"></label></div><datalist id="iscas"></datalist></section>
+<h2><span>capturas</span></h2><section>
+<div class="row"><div><span class="lb">Apanhados</span><div class="step"><button type="button" data-s="num" data-d="-1" aria-label="menos">−</button><input type="number" min="0" id="num" value="0" inputmode="numeric"><button type="button" data-s="num" data-d="1" aria-label="mais">+</button></div></div>
+<div><span class="lb">Devolvidos</span><div class="step"><button type="button" data-s="dev" data-d="-1" aria-label="menos">−</button><input type="number" min="0" id="dev" value="0" inputmode="numeric"><button type="button" data-s="dev" data-d="1" aria-label="mais">+</button></div></div></div>
+<small>Com 0 apanhados a saída conta como grade.</small>
+<label style="margin-top:14px">Tamanho do maior peixe<select id="tam"><option value="">—</option><option value="p">Pequeno (até 1 kg)</option><option value="m">Médio (1 a 3 kg)</option><option value="g">Grande (mais de 3 kg)</option></select></label>
+<label>Notas<input id="notas" placeholder="Ex.: recorde pessoal, 4,2 kg"></label>
+<button class="main" id="guardar">Guardar pescaria</button><p id="msg" role="status"></p></section>
 </div>
 <div id="barra"><label style="margin-top:12px">Ver dados de<select id="filtro"></select></label></div>
 <div class="pag" id="saidas"><h2><span>histórico</span></h2><div id="resumo" class="resumo"></div><div id="lista"></div></div>
@@ -147,6 +156,8 @@ const gravar=()=>{setTimeout(enviar);try{localStorage.setItem(K,JSON.stringify(d
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 $('dia').value=iso(new Date());
+{const a=new Date(),h=a.getHours();$('hora').value=String(h).padStart(2,'0')+':00';$('fim').value=String((h+3)%24).padStart(2,'0')+':00'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const i=$(b.dataset.s);i.value=Math.max(0,(+i.value||0)+(+b.dataset.d))});
 
 function lua(dia,hora){
   const ciclo=29.530588853, d=(new Date(dia+'T'+hora)-Date.UTC(2000,0,6,18,14))/864e5;
@@ -224,7 +235,7 @@ function mostrar(){
     return `<article class="${p.num>0?'':'grade'}"><div class="topo"><div class="data"><b>${d.getDate()}</b><small>${d.toLocaleDateString('pt-PT',{month:'short',year:'2-digit'})}</small></div>
     <div><b>${esc(nome(p))}</b><br><small>${esc(p.hora)}${p.fim?' – '+esc(p.fim):''} ${esc(p.tecnica)}${p.isca?' · '+esc(p.isca):''}</small></div><div class="qt">${p.num>0?PEIXE+' '+esc(p.num):'Grade'}</div></div>
     <div class="chips">${chip(MARE,c.evolucao||c.mare)}${chip(faseIcone(p.lua),p.lua)}${chip(TEMP,c.temp,' °C')}${chip(VENTO,c.vento,' km/h '+esc(c.rumo))}</div>
-    <details><summary>Ver tudo</summary>${esc(p.especies)} <small>${esc(p.notas)}</small><div class="chips">${p.dev?`<span>${DEVOLVE} ${p.dev} devolvidos</span>`:''}${p.kg1?`<span>até 1 kg: ${p.kg1}</span>`:''}${p.kg2?`<span>mais de 1 kg: ${p.kg2}</span>`:''}</div><div class="chips">${chip('Marés:',c.picos)}${chip('Água',c.agua,' °C')}${chip('Ondas',c.onda,' m')}${chip('Pressão',c.pressao,' hPa')}${chip('Chuva',c.chuva,' mm')}${chip('Nuvens',c.nuvens,'%')}</div>
+    <details><summary>Ver tudo</summary>${esc(p.especies)} <small>${esc(p.notas)}</small><div class="chips">${p.dev?`<span>${DEVOLVE} ${p.dev} devolvidos</span>`:''}${tamanho(p)?`<span>maior peixe: ${TAM[tamanho(p)].toLowerCase()}</span>`:''}</div><div class="chips">${chip('Marés:',c.picos)}${chip('Água',c.agua,' °C')}${chip('Ondas',c.onda,' m')}${chip('Pressão',c.pressao,' hPa')}${chip('Chuva',c.chuva,' mm')}${chip('Nuvens',c.nuvens,'%')}</div>
     <button data-r="${esc(p.id)}">Atualizar condições</button> <button data-x="${esc(p.id)}">Apagar</button></details></article>`}).join('')||'<p>Ainda não há saídas. Regista a primeira.</p>';
 }
 const svg=c=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${c}</svg>`;
@@ -269,20 +280,19 @@ function pagina(){
   document.querySelectorAll('.pag').forEach(e=>e.classList.toggle('on',e.id===id));
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+id));
   $('barra').hidden=id!=='saidas'&&id!=='estatisticas';
-  scrollTo(0,0);if(id==='previsao')abrirForecast();if(id==='registar')setTimeout(()=>mapa?.invalidateSize(),50);
+  scrollTo(0,0);if(id==='previsao')abrirForecast();if(id==='inicio')semanaHome();if(id==='registar')setTimeout(()=>mapa?.invalidateSize(),50);
 }
 $('guardar').onclick=async()=>{
   const p={id:String(Date.now())};
   ['dia','hora','fim','zona','local','tecnica','lat','lon','especies','isca','notas'].forEach(k=>p[k]=$(k).value);
-  p.num=Math.max(0,+$('num').value||0);const n0=k=>Math.max(0,Math.floor(+$(k).value||0));p.dev=Math.min(n0('dev'),p.num);p.kg1=n0('kg1');p.kg2=n0('kg2');
-  if(p.kg1+p.kg2>p.num){$('msg').textContent='Os peixes por tamanho somam mais do que os apanhados.';return}
-  if(!p.dia||!p.hora||!p.fim||!p.lat||!p.lon){$('msg').textContent='Preenche o dia, o início e o fim e marca o sítio no mapa.';return}
+  p.num=Math.max(0,+$('num').value||0);const n0=k=>Math.max(0,Math.floor(+$(k).value||0));p.dev=Math.min(n0('dev'),p.num);p.tam=p.num>0?$('tam').value:'';
+  if(!p.dia||!p.hora||!p.fim||!p.lat||!p.lon||!p.local.trim()){$('msg').textContent='Preenche o dia, o início e o fim, dá um nome ao pesqueiro e marca o sítio no mapa.';return}
   $('guardar').disabled=true;$('msg').textContent='A buscar maré e tempo…';
   p.lua=lua(p.dia,p.hora);p.c=await condicoes(p);
   dados.push(p);$('msg').textContent='Pescaria guardada.';gravar();mostrar();
   if(p.c.temp==null||!p.c.mare)$('msg').textContent='Guardada, mas faltam dados. Tenta “Atualizar condições” mais tarde.';
   $('guardar').disabled=false;
-  ['num','dev','kg1','kg2','especies','isca','notas'].forEach(k=>$(k).value=['num','dev','kg1','kg2'].includes(k)?0:'');
+  ['num','dev','especies','isca','notas'].forEach(k=>$(k).value=['num','dev'].includes(k)?0:'');$('tam').value='';
   $('filtro').value='';mostrar();location.hash='saidas';
 };
 $('lista').onclick=async e=>{
@@ -343,10 +353,12 @@ function blocoIsca(v){
   const m=l[0];
   return '<h2><span>melhor isca</span></h2><section>'+(m?`<div class="isca"><span class="emo">${ISCA}</span><b>${esc(bn('Isca',m.k))}</b><small>${Math.round(m.ok/m.n*100)}% das saídas com peixe, média de ${(m.px/m.n).toFixed(1)} por saída (${m.n} saídas)</small></div>`+l.slice(1,5).map(x=>`<div class="cond"><span>${esc(bn('Isca',x.k))}</span><b>${Math.round(x.ok/x.n*100)}%</b></div><div class="bar"><i style="width:${x.ok/x.n*100}%"></i></div>`).join(''):'<small>Regista a mesma isca em pelo menos 2 saídas para veres qual funciona melhor.</small>')+'</section>';
 }
+const TAM={p:'Pequeno, até 1 kg',m:'Médio, 1 a 3 kg',g:'Grande, mais de 3 kg'};
+const tamanho=p=>p.tam||(p.kg2>0?'m':p.kg1>0?'p':'');
 function blocoTamanhos(v){
-  const s=k=>v.reduce((t,p)=>t+(p[k]||0),0), n=s('num');if(!n)return '';
-  const dev=s('dev');
-  return `<h2><span>capturas</span></h2><div class="melhor"><div><span class="emo">${DEVOLVE}</span><b>${dev}</b>devolvidos (${Math.round(dev/n*100)}%)</div><div><span class="emo">${PEIXE}</span><b>${s('kg1')} / ${s('kg2')}</b>até 1 kg / mais de 1 kg</div></div>`;
+  const n=v.reduce((t,p)=>t+p.num,0);if(!n)return '';
+  const dev=v.reduce((t,p)=>t+(p.dev||0),0), c={p:0,m:0,g:0};v.forEach(p=>{const k=tamanho(p);if(k)c[k]++});
+  return `<h2><span>capturas</span></h2><div class="melhor"><div><span class="emo">${DEVOLVE}</span><b>${dev}</b>devolvidos (${Math.round(dev/n*100)}%)</div><div><span class="emo">${PEIXE}</span><b>${c.p} · ${c.m} · ${c.g}</b>saídas por maior peixe: pequeno, médio, grande</div></div>`;
 }
 const hh=h=>String(h).padStart(2,'0')+':00', rot=p=>p>=75?'Excelente':p>=60?'Boa':p>=45?'Razoável':'Fraca';
 const PORTO={nome:'Porto',lat:41.16,lon:-8.72};
@@ -419,11 +431,11 @@ function desenharMar(z,c){
     +`<section><small>Previsão de modelos para o ponto de mar mais próximo. Maré estimada. Depois de 3 a 4 dias a incerteza aumenta.</small></section>`;
 }
 function taxas(){
-  const out={};if(dados.length<10)return out;
+  const out={};if(dados.length<5)return out;
   const geral=dados.filter(p=>p.num>0).length/dados.length;
-  for(const g of ['Maré','Lua','Altura do dia']){
+  for(const g of ['Maré','Lua','Altura do dia','Vento','Ondulação']){
     const a={};dados.forEach(p=>{const k=grupos[g](p);if(!k)return;const x=a[k]??={n:0,ok:0};x.n++;x.ok+=p.num>0});
-    out[g]=Object.fromEntries(Object.entries(a).filter(([,x])=>x.n>=3).map(([k,x])=>[k,clamp((x.ok/x.n+.15)/(geral+.15),.85,1.15)]));
+    out[g]=Object.fromEntries(Object.entries(a).filter(([,x])=>x.n>=2).map(([k,x])=>[k,clamp(1+((x.ok/x.n+.15)/(geral+.15)-1)*Math.min(1,x.n/6),.8,1.25)]));
   }
   return out;
 }
@@ -447,11 +459,18 @@ async function analisar(p,nd){
     let luz=.75;
     if(k>=0){const h2=h+.5,hm=x=>+x.slice(11,13)+x.slice(14,16)/60,sr=hm(d.sunrise[k]),ss=hm(d.sunset[k]);luz=Math.min(Math.abs(h2-sr),Math.abs(h2-ss))<=1?1:h2>sr&&h2<ss?.6:.75}
     const sv=vento==null?.7:vento<=12?1:clamp(1-(vento-12)/18), so=onda==null?.7:onda<.3?.8:onda<=2?1:clamp(1-(onda-2)/1.5), sc=chuva>=3?.2:chuva>=1?.5:chuva>=.2?.8:1;
-    const base=.28*sv+.22*so+.2*mv+.2*luz+.1*sc, fase=lua(dia,'12:00'), per=grupos['Altura do dia']({hora:ts.slice(11,16)});
-    const f=clamp((tx['Maré']?.[mare]||1)*(tx['Altura do dia']?.[per]||1)*(tx['Lua']?.[fase]||1),.8,1.2);
+    const base=.28*sv+.22*so+.2*mv+.2*luz+.1*sc, fase=lua(dia,'12:00');
+    const ps={hora:ts.slice(11,16),lua:fase,c:{mare,vento,onda}};
+    let f=1;const mot=[];
+    if(vento!=null&&vento<=12)mot.push('vento fraco');
+    if(onda!=null&&onda>=.3&&onda<=2)mot.push('ondulação boa');
+    if(mare&&mv>=.8&&mare!=='Preia-mar'&&mare!=='Baixa-mar')mot.push('maré '+mare.toLowerCase());
+    if(luz===1)mot.push('amanhecer ou entardecer');
+    for(const g of Object.keys(tx)){const k=grupos[g](ps),fx=k&&tx[g][k];if(fx){f*=fx;if(fx>=1.08)mot.push('no teu histórico: '+bn(g,k).toLowerCase())}}
+    f=clamp(f,.75,1.35);
     let pts=Math.round(clamp(base*f)*100);
     if(vento>=40||onda>=4)pts=Math.min(pts,15);
-    (dias[dia]??=[]).push({h,pts,vento,onda,chuva,mare,fase});
+    (dias[dia]??=[]).push({h,pts,vento,onda,chuva,mare,fase,motivos:mot});
   });
   const res=Object.entries(dias).filter(([,hs])=>hs.length>=3).map(([dia,hs])=>{
     let b=0,bi=0;for(let i=0;i<=hs.length-3;i++){const a=(hs[i].pts+hs[i+1].pts+hs[i+2].pts)/3;if(a>b){b=a;bi=i}}
@@ -464,12 +483,12 @@ function cart(r,spot){
   return `<article>${spot?`<small class="spot">${PIN} ${esc(spot)}</small>`:''}<div class="topo"><div class="data"><b>${d.getDate()}</b><small>${esc(d.toLocaleDateString('pt-PT',{weekday:'short'}))}</small></div><div><b>${hh(r.ini)} – ${hh(r.ini+3)}</b><br><small>${rot(r.pts)}</small></div><div class="nota">${r.pts}</div></div>
   <div class="horas">${r.hs.map(y=>`<i title="${hh(y.h)}: ${y.pts}" style="height:${Math.max(8,y.pts)}%;background:${y.pts>=75?'var(--or)':y.pts>=60?'var(--cy)':'var(--sl)'}"></i>`).join('')}</div>
   <small class="eixo"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></small>
-  <div class="chips">${x.mare?`<span>${MARE} ${esc(x.mare)}</span>`:''}<span>${faseIcone(x.fase)} ${esc(x.fase)}</span>${x.vento!=null?`<span>${VENTO} ${Math.round(x.vento)} km/h</span>`:''}${x.onda!=null?`<span>${ONDA} ${x.onda.toFixed(1)} m</span>`:''}${x.chuva>0?`<span>chuva ${x.chuva.toFixed(1)} mm</span>`:''}</div></article>`;
+  <div class="chips">${x.mare?`<span>${MARE} ${esc(x.mare)}</span>`:''}<span>${faseIcone(x.fase)} ${esc(x.fase)}</span>${x.vento!=null?`<span>${VENTO} ${Math.round(x.vento)} km/h</span>`:''}${x.onda!=null?`<span>${ONDA} ${x.onda.toFixed(1)} m</span>`:''}${x.chuva>0?`<span>chuva ${x.chuva.toFixed(1)} mm</span>`:''}</div>${x.motivos?.length?`<small>Porquê: ${esc(x.motivos.slice(0,4).join(', '))}</small>`:''}</article>`;
 }
 async function carregarPesq(forcar){
   const mp=new Map();[...dados].sort((a,b)=>(a.dia+a.hora).localeCompare(b.dia+b.hora)).forEach(p=>{if(p.lat&&p.lon)mp.set(nome(p),p)});
   const spots=[...mp.values()].reverse().slice(0,6);
-  if(!spots.length){$('pesqres').innerHTML='<section>Regista a tua primeira pescaria e passo a analisar os teus pesqueiros automaticamente.</section>';return}
+  const semHist=!spots.length;if(semHist)spots.push({id:'porto',zona:'',local:'Porto',lat:PORTO.lat,lon:PORTO.lon});
   const nd=+$('pvdias').value, chave=spots.map(nome).join('|')+nd+dados.length;
   if(!forcar&&cachePesq?.chave===chave&&Date.now()-cachePesq.t<18e5){$('pesqres').innerHTML=cachePesq.html;return}
   $('pesqmsg').textContent='A analisar '+spots.length+' pesqueiro(s)…';
@@ -480,11 +499,26 @@ async function carregarPesq(forcar){
   const b=todos[0], dt=new Date(b.r.dia+'T12:00');
   const ordem=out.map(o=>({...o,best:Math.max(...o.a.res.map(r=>r.pts))})).sort((a,b)=>b.best-a.best);
   const pessoal=out.some(o=>o.a.pessoal), semMar=out.some(o=>!o.a.mar);
-  const html=`<div class="hero"><small>Melhor oportunidade</small><div class="big nome">${esc(nome(b.p))}</div><b>${esc(dt.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'}))}, ${hh(b.r.ini)} a ${hh(b.r.ini+3)}</b><br><small>Nota ${b.r.pts} · ${rot(b.r.pts)}</small></div>
-  <h2><span>melhores janelas</span></h2>${todos.slice(0,5).map(x=>cart(x.r,nome(x.p))).join('')}
+  const porDia={};todos.forEach(x=>{const d=porDia[x.r.dia];if(!d||x.r.pts>d.r.pts)porDia[x.r.dia]=x});
+  const calendario=`<h2><span>melhores dias</span></h2><section class="ondas">${Object.values(porDia).sort((a,b)=>a.r.dia.localeCompare(b.r.dia)).map(x=>`<div><em>${x.r.pts}</em><i style="height:${Math.max(8,x.r.pts)}px;background:${x.r.pts>=75?'var(--or)':x.r.pts>=60?'var(--cy)':'var(--sl)'}"></i><span>${esc(new Date(x.r.dia+'T12:00').toLocaleDateString('pt-PT',{weekday:'short'}))}</span><span>${x.r.ini}h</span></div>`).join('')}</section>`;
+  const html=`<div class="hero"><small>Melhor oportunidade</small><div class="big nome">${esc(nome(b.p))}</div><b>${esc(dt.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'}))}, ${hh(b.r.ini)} a ${hh(b.r.ini+3)}</b><br><small>Nota ${b.r.pts} · ${rot(b.r.pts)}${b.r.mid.motivos?.length?' · '+esc(b.r.mid.motivos.slice(0,3).join(', ')):''}</small></div>
+  ${calendario}<h2><span>melhores janelas</span></h2>${todos.slice(0,5).map(x=>cart(x.r,nome(x.p))).join('')}
   <h2><span>por pesqueiro</span></h2>${ordem.map(o=>`<details class="p"><summary><b>${esc(nome(o.p))}</b> · melhor nota ${o.best}</summary>${o.a.res.map(r=>cart(r)).join('')}</details>`).join('')}
-  <section><small>Estimativa com modelos de previsão (vento, mar, chuva, luz do dia e maré). ${pessoal?'Ajustada ao teu histórico.':'Com 10 ou mais saídas passa a ter em conta o teu histórico.'} ${semMar?'Alguns locais não têm dados de mar. ':''}Depois de 7 dias a previsão é pouco fiável. Confirma sempre o estado do mar antes de sair.</small></section>`;
+  <section><small>${semHist?'Ainda não tens pescarias registadas, por isso usei o Porto. ':''}Estimativa com modelos de previsão (vento, mar, chuva, luz do dia e maré). ${pessoal?'Ajustada ao teu histórico (maré, lua, hora do dia, vento e ondas).':'Com 5 ou mais saídas passa a ter em conta o teu histórico.'} ${semMar?'Alguns locais não têm dados de mar. ':''}Depois de 7 dias a previsão é pouco fiável. Confirma sempre o estado do mar antes de sair.</small></section>`;
   cachePesq={chave,t:Date.now(),html};$('pesqres').innerHTML=html;
+}
+let semanaC=null;
+async function semanaHome(){
+  const el=$('semana');if(!el)return;
+  const mp=new Map();[...dados].sort((a,b)=>(a.dia+a.hora).localeCompare(b.dia+b.hora)).forEach(p=>{if(p.lat&&p.lon)mp.set(nome(p),p)});
+  const p=[...mp.values()].pop()||{id:'porto',zona:'',local:'Porto',lat:PORTO.lat,lon:PORTO.lon}, k=nome(p)+dados.length;
+  if(semanaC?.k===k&&Date.now()-semanaC.t<18e5){el.innerHTML=semanaC.h;return}
+  if(semanaC?.busy)return;semanaC={busy:1};
+  const a=await analisar(p,7);
+  if(!a||!a.res.length){semanaC=null;el.innerHTML='<small>Sem ligação à previsão. Precisa de internet.</small>';return}
+  const top=[...a.res].sort((x,y)=>y.pts-x.pts).slice(0,3);
+  const h=`<small>Melhores horas em ${esc(nome(p))}</small>`+top.map(r=>`<div class="sem"><b>${esc(new Date(r.dia+'T12:00').toLocaleDateString('pt-PT',{weekday:'short',day:'numeric'}))}</b><span>${hh(r.ini)} – ${hh(r.ini+3)}</span><span class="nota">${r.pts}</span></div>`).join('')+'<a href="#previsao">Ver forecast completo</a>';
+  semanaC={k,t:Date.now(),h};el.innerHTML=h;
 }
 function abrirForecast(){preencherMarSel();tabF==='mar'?carregarMar():carregarPesq()}
 function tab(t){tabF=t;$('fmar').hidden=t!=='mar';$('fpesq').hidden=t!=='pesq';$('tmar').classList.toggle('on',t==='mar');$('tpesq').classList.toggle('on',t==='pesq');abrirForecast()}
