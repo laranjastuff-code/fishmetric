@@ -103,6 +103,10 @@ nav a[href="#registar"].on{background:none;color:var(--or)}
 .sem{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln)}.sem b{min-width:74px}.sem .nota{margin-left:auto;font-size:1.1rem;padding:2px 12px}
 .ondas span+span{margin-top:0;font-size:.7rem}
 #semana a{display:block;margin-top:10px;color:var(--cy);font-weight:600;text-decoration:none}
+.acoes{display:flex;gap:10px;margin-top:12px}.acoes button{flex:1}
+.perigo{background:#ffe3df;color:#d6372b}.perigo.conf{background:#d6372b;color:#fff}
+.grande{display:block;width:100%;margin-top:10px;padding:13px}
+.zona-perigo{margin-top:22px;padding-top:14px;border-top:1px solid var(--ln)}.zona-perigo button{display:block;width:100%;margin-top:10px}
 </style>
 </head>
 <body>
@@ -110,14 +114,14 @@ nav a[href="#registar"].on{background:none;color:var(--or)}
 <div id="carregar" aria-hidden="true"><i class="logo branco"></i><i class="barra"></i></div>
 <div id="entrada" hidden><i class="logo branco" role="img" aria-label="Fishmetric"></i><p>FISHING PERFORMANCE</p><input id="novonome" placeholder="new username" maxlength="30"><button id="entrar">Entrar</button></div>
 <header><i class="logo" role="img" aria-label="Fishmetric"></i><button id="perfil" aria-label="Perfil"><svg viewBox="0 0 24 24" fill="none" stroke="#04202e" stroke-width="2.4"><circle cx="12" cy="7" r="4"/><path d="M5 22v-3a7 7 0 0 1 14 0v3"/></svg></button></header>
-<section id="editar" hidden><div id="ficha"></div><label>Endereço do Google Sheets<input id="folha" type="url" placeholder="https://script.google.com/macros/s/…/exec"></label><button id="enviar">Enviar para a folha</button><p id="estado" role="status"></p><label>O teu nome<input id="meunome"></label><p>Os registos ficam neste navegador. Exporta uma cópia de vez em quando.</p><button id="exp">Exportar dados</button> <label style="margin-top:10px">Importar cópia<input type="file" id="imp" accept=".json"></label></section>
+<section id="editar" hidden><div id="ficha"></div><label>Endereço do Google Sheets<input id="folha" type="url" placeholder="https://script.google.com/macros/s/…/exec"></label><button id="enviar">Enviar para a folha</button><p id="estado" role="status"></p><label>O teu nome<input id="meunome"></label><p>Os registos ficam neste navegador. Exporta uma cópia de vez em quando.</p><button id="exp">Exportar dados</button> <label style="margin-top:10px">Importar cópia<input type="file" id="imp" accept=".json"></label><div class="zona-perigo"><b>Zona de perigo</b><br><small>Exporta uma cópia antes de apagar.</small><button id="rst1" class="perigo">Apagar todas as pescarias</button><button id="rst2" class="perigo">Reset total da app</button><p id="rstmsg" role="status"></p></div></section>
 <div class="pag" id="inicio"><p id="ola"></p><div id="destaque" class="destaque"></div><div class="painel"><div id="visao" class="resumo"></div></div>
 <h2><span>esta semana</span></h2><section id="semana"><small>A analisar a previsão…</small></section>
 <h2><span>últimas pescarias</span></h2><section id="recentes"></section>
 <h2><span>modalidades</span></h2><section id="topo"></section>
 <h2><span>actividade</span></h2><section id="meses" class="meses"></section>
 <a class="nova" href="#registar">+ Nova pescaria</a></div>
-<div class="pag" id="registar"><h2><span>nova pescaria</span></h2>
+<div class="pag" id="registar"><h2><span id="titreg">nova pescaria</span></h2>
 <section><label>Dia<input type="date" id="dia"></label>
 <div class="row"><label>Início<input type="time" id="hora" value="07:00"></label><label>Fim<input type="time" id="fim" value="10:00"></label></div></section>
 <h2><span>onde</span></h2><section>
@@ -136,7 +140,7 @@ nav a[href="#registar"].on{background:none;color:var(--or)}
 <small>Com 0 apanhados a saída conta como grade.</small>
 <label style="margin-top:14px">Tamanho do maior peixe<select id="tam"><option value="">—</option><option value="p">Pequeno (até 1 kg)</option><option value="m">Médio (1 a 3 kg)</option><option value="g">Grande (mais de 3 kg)</option></select></label>
 <label>Notas<input id="notas" placeholder="Ex.: recorde pessoal, 4,2 kg"></label>
-<button class="main" id="guardar">Guardar pescaria</button><p id="msg" role="status"></p></section>
+<button class="main" id="guardar">Guardar pescaria</button><button id="cancelar" class="grande" hidden>Cancelar edição</button><p id="msg" role="status"></p></section>
 </div>
 <div id="barra"><label style="margin-top:12px">Ver dados de<select id="filtro"></select></label></div>
 <div class="pag" id="saidas"><h2><span>histórico</span></h2><div id="resumo" class="resumo"></div><div id="lista"></div></div>
@@ -236,7 +240,7 @@ function mostrar(){
     <div><b>${esc(nome(p))}</b><br><small>${esc(p.hora)}${p.fim?' – '+esc(p.fim):''} ${esc(p.tecnica)}${p.isca?' · '+esc(p.isca):''}</small></div><div class="qt">${p.num>0?PEIXE+' '+esc(p.num):'Grade'}</div></div>
     <div class="chips">${chip(MARE,c.evolucao||c.mare)}${chip(faseIcone(p.lua),p.lua)}${chip(TEMP,c.temp,' °C')}${chip(VENTO,c.vento,' km/h '+esc(c.rumo))}</div>
     <details><summary>Ver tudo</summary>${esc(p.especies)} <small>${esc(p.notas)}</small><div class="chips">${p.dev?`<span>${DEVOLVE} ${p.dev} devolvidos</span>`:''}${tamanho(p)?`<span>maior peixe: ${TAM[tamanho(p)].toLowerCase()}</span>`:''}</div><div class="chips">${chip('Marés:',c.picos)}${chip('Água',c.agua,' °C')}${chip('Ondas',c.onda,' m')}${chip('Pressão',c.pressao,' hPa')}${chip('Chuva',c.chuva,' mm')}${chip('Nuvens',c.nuvens,'%')}</div>
-    <button data-r="${esc(p.id)}">Atualizar condições</button> <button data-x="${esc(p.id)}">Apagar</button></details></article>`}).join('')||'<p>Ainda não há saídas. Regista a primeira.</p>';
+    <button data-r="${esc(p.id)}">Atualizar condições</button></details><div class="acoes"><button data-e="${esc(p.id)}">Editar</button><button data-x="${esc(p.id)}" class="perigo">Apagar</button></div></article>`}).join('')||'<p>Ainda não há saídas. Regista a primeira.</p>';
 }
 const svg=c=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${c}</svg>`;
 const L1=(d,c)=>`<path d="${d}" stroke="${c}"/>`, C='#0e8fb0', O='#ff7a45', W='#35566a', Y='#f5b73a';
@@ -280,28 +284,65 @@ function pagina(){
   document.querySelectorAll('.pag').forEach(e=>e.classList.toggle('on',e.id===id));
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+id));
   $('barra').hidden=id!=='saidas'&&id!=='estatisticas';
+  if(id==='registar'){if(entrarEdicao)entrarEdicao=false;else if(editId){modoEdicao(false);limparForm()}}
   scrollTo(0,0);if(id==='previsao')abrirForecast();if(id==='inicio')semanaHome();if(id==='registar')setTimeout(()=>mapa?.invalidateSize(),50);
 }
 $('guardar').onclick=async()=>{
-  const p={id:String(Date.now())};
+  const antigo=editId?dados.find(x=>x.id===editId):null, p={id:antigo?antigo.id:String(Date.now())};
   ['dia','hora','fim','zona','local','tecnica','lat','lon','especies','isca','notas'].forEach(k=>p[k]=$(k).value);
   p.num=Math.max(0,+$('num').value||0);const n0=k=>Math.max(0,Math.floor(+$(k).value||0));p.dev=Math.min(n0('dev'),p.num);p.tam=p.num>0?$('tam').value:'';
   if(!p.dia||!p.hora||!p.fim||!p.lat||!p.lon||!p.local.trim()){$('msg').textContent='Preenche o dia, o início e o fim, dá um nome ao pesqueiro e marca o sítio no mapa.';return}
   $('guardar').disabled=true;$('msg').textContent='A buscar maré e tempo…';
-  p.lua=lua(p.dia,p.hora);p.c=await condicoes(p);
-  dados.push(p);$('msg').textContent='Pescaria guardada.';gravar();mostrar();
+  p.lua=lua(p.dia,p.hora);
+  p.c=antigo&&!['dia','hora','fim','lat','lon'].some(k=>String(antigo[k])!==String(p[k]))?antigo.c:await condicoes(p);
+  if(antigo)dados[dados.indexOf(antigo)]=p;else dados.push(p);
+  $('msg').textContent=antigo?'Alterações guardadas.':'Pescaria guardada.';gravar();mostrar();
   if(p.c.temp==null||!p.c.mare)$('msg').textContent='Guardada, mas faltam dados. Tenta “Atualizar condições” mais tarde.';
-  $('guardar').disabled=false;
+  modoEdicao(false);$('guardar').disabled=false;
   ['num','dev','especies','isca','notas'].forEach(k=>$(k).value=['num','dev'].includes(k)?0:'');$('tam').value='';
   $('filtro').value='';mostrar();location.hash='saidas';
 };
+let editId=null, entrarEdicao=false;
+function modoEdicao(on){if(!on)editId=null;$('guardar').textContent=on?'Guardar alterações':'Guardar pescaria';$('cancelar').hidden=!on;$('titreg').textContent=on?'editar pescaria':'nova pescaria'}
+function limparForm(){['num','dev'].forEach(k=>$(k).value=0);['especies','isca','notas'].forEach(k=>$(k).value='');$('tam').value='';const h=new Date().getHours();$('hora').value=String(h).padStart(2,'0')+':00';$('fim').value=String((h+3)%24).padStart(2,'0')+':00';$('dia').value=iso(new Date())}
+function editar(id){
+  const p=dados.find(x=>x.id===id);if(!p)return;
+  ['dia','hora','fim','zona','local','tecnica','isca','especies','notas'].forEach(k=>$(k).value=p[k]||'');
+  $('num').value=p.num||0;$('dev').value=p.dev||0;$('tam').value=tamanho(p);$('guardados').value='';$('msg').textContent='';
+  editId=id;marcar(p.lat,p.lon,15);modoEdicao(true);entrarEdicao=true;location.hash='registar';
+}
+$('cancelar').onclick=()=>{modoEdicao(false);limparForm();location.hash='saidas'};
+function apagar(id){
+  dados=dados.filter(p=>p.id!==id);
+  try{localStorage.setItem('fishmetricApagados',JSON.stringify([...apagados(),id]))}catch(err){}
+}
+function confirmar(b,texto,fn){
+  if(b.dataset.sim){fn();return}
+  const orig=b.textContent;b.dataset.sim=1;b.textContent=texto;b.classList.add('conf');
+  setTimeout(()=>{if(b.isConnected){delete b.dataset.sim;b.textContent=orig;b.classList.remove('conf')}},5000);
+}
 $('lista').onclick=async e=>{
-  const {r,x}=e.target.dataset;
-  if(r){const p=dados.find(p=>p.id===r);e.target.textContent='A atualizar…';const c=await condicoes(p);p.c={...p.c,...c}}
-  else if(x){if(!e.target.dataset.sim){e.target.dataset.sim=1;e.target.textContent='Confirmar apagar';return}dados=dados.filter(p=>p.id!==x);try{localStorage.setItem('fishmetricApagados',JSON.stringify([...apagados(),x]))}catch(err){}}
+  const b=e.target.closest('button');if(!b)return;
+  const {r,x,e:ed}=b.dataset;
+  if(ed){editar(ed);return}
+  if(r){const p=dados.find(p=>p.id===r);b.textContent='A atualizar…';const c=await condicoes(p);p.c={...p.c,...c}}
+  else if(x){if(!b.dataset.sim){confirmar(b,'Toca para confirmar',()=>{});return}apagar(x)}
   else return;
   gravar();mostrar();
 };
+$('rst1').onclick=e=>confirmar(e.target,`Apagar ${dados.length} pescaria(s)? Toca outra vez`,()=>{
+  try{localStorage.setItem('fishmetricApagados',JSON.stringify([...new Set([...apagados(),...dados.map(p=>p.id)])]))}catch(err){}
+  dados=[];gravar();mostrar();inicio();semanaC=null;$('rstmsg').textContent='Pescarias apagadas.';
+  e.target.textContent='Apagar todas as pescarias';e.target.classList.remove('conf');delete e.target.dataset.sim;
+});
+$('rst2').onclick=e=>confirmar(e.target,'Apagar tudo e recomeçar? Toca outra vez',async()=>{
+  e.target.disabled=true;$('rstmsg').textContent='A limpar…';
+  try{localStorage.setItem('fishmetricApagados',JSON.stringify([...new Set([...apagados(),...dados.map(p=>p.id)])]))}catch(err){}
+  dados=[];
+  if(!(await enviar())){$('rstmsg').textContent='Não consegui limpar a folha do Google. Tenta com internet.';e.target.disabled=false;return}
+  try{localStorage.clear()}catch(err){}
+  location.hash='';location.reload();
+});
 let mapa, ponto;
 if(window.L){
   const esri=n=>L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`,{maxZoom:18,attribution:'Mapa © Esri e fornecedores'});
@@ -543,12 +584,12 @@ $('marzona').oninput=()=>{
 function ler(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function apagados(){return JSON.parse(ler('fishmetricApagados')||'[]')}
 async function enviar(){
-  const url=ler('fishmetricFolha');if(!url)return;
+  const url=ler('fishmetricFolha');if(!url)return true;
   try{
     const r=await fetch(url,{method:'POST',body:JSON.stringify({dados,apagados:apagados()})});
     if(await r.text()!=='ok')throw Error();
-    $('estado').textContent='Folha atualizada.';
-  }catch(e){$('estado').textContent='Não foi possível enviar. Volto a tentar quando abrires a app.'}
+    $('estado').textContent='Folha atualizada.';return true;
+  }catch(e){$('estado').textContent='Não foi possível enviar. Volto a tentar quando abrires a app.';return false}
 }
 $('folha').value=ler('fishmetricFolha')||'';
 $('folha').onchange=e=>{try{localStorage.setItem('fishmetricFolha',e.target.value.trim())}catch(x){}enviar()};
