@@ -34,7 +34,7 @@ button:active{transform:scale(.97)}button:disabled{opacity:.6}
 button.main,a.nova{display:block;width:100%;background:linear-gradient(135deg,#ff8a57,#ff6a33);color:#fff;font-weight:600;font-size:1.1rem;text-align:center;text-decoration:none;padding:15px;border-radius:18px;margin-top:16px;box-shadow:0 10px 22px #ff6a3340}
 small{color:var(--soft)}
 .pag{display:none}.pag.on{display:block;animation:subir .3s ease-out}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.row>*{min-width:0}
 #mapa{height:300px;border-radius:18px;margin:10px 0;z-index:0;font-family:sans-serif}
 #sugestoes button,#marsug button{display:block;width:100%;text-align:left;margin-bottom:6px}
 #ola{margin:10px 2px 0;font-size:1.2rem}
@@ -107,6 +107,15 @@ nav a[href="#registar"].on{background:none;color:var(--or)}
 .perigo{background:#ffe3df;color:#d6372b}.perigo.conf{background:#d6372b;color:#fff}
 .grande{display:block;width:100%;margin-top:10px;padding:13px}
 .zona-perigo{margin-top:22px;padding-top:14px;border-top:1px solid var(--ln)}.zona-perigo button{display:block;width:100%;margin-top:10px}
+input,select{max-width:100%;min-width:0}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-height:46px;text-align:left}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;min-height:1.2em}
+.addrow{display:flex;gap:8px;align-items:center}.addrow input{margin:0;flex:1}.addrow button{flex:none}
+.chips .x{padding:0 6px;background:none;color:var(--soft);font-size:1.15rem;line-height:1}
+.rap button{background:var(--t2);color:#b2501f;font-weight:600}
+article.peixe select{padding:12px 8px}article.peixe{box-shadow:none;background:var(--bg);margin-top:12px;padding:14px}
+.chk{display:flex;align-items:center;gap:10px;margin-top:24px;color:var(--ink)}.chk input{width:22px;height:22px;margin:0;flex:none}
+#resumoCapt{margin:14px 2px 6px}
 </style>
 </head>
 <body>
@@ -133,13 +142,14 @@ nav a[href="#registar"].on{background:none;color:var(--or)}
 <input type="hidden" id="lat"><input type="hidden" id="lon"></section>
 <h2><span>como</span></h2><section>
 <label>Técnica de pesca<select id="tecnica"><option>Surfcasting</option><option>Spinning</option><option>Peão</option><option>Boia</option><option>Chumbadinha</option><option>Fundo</option><option>Jigging</option><option>Corrico</option><option>Outra</option></select></label>
-<div class="row"><label>Isca<input id="isca" list="iscas" placeholder="ex.: camarão"></label><label>Espécies<input id="especies" placeholder="robalo, sargo"></label></div><datalist id="iscas"></datalist></section>
+<span class="lb">Iscas que levaste</span>
+<div class="addrow"><input id="novaisca" list="iscas" placeholder="ex.: lula" autocomplete="off"><button type="button" id="addisca">Adicionar</button></div>
+<div id="iscasLev" class="chips"></div><datalist id="iscas"></datalist><datalist id="esps"></datalist></section>
 <h2><span>capturas</span></h2><section>
-<div class="row"><div><span class="lb">Apanhados</span><div class="step"><button type="button" data-s="num" data-d="-1" aria-label="menos">−</button><input type="number" min="0" id="num" value="0" inputmode="numeric"><button type="button" data-s="num" data-d="1" aria-label="mais">+</button></div></div>
-<div><span class="lb">Devolvidos</span><div class="step"><button type="button" data-s="dev" data-d="-1" aria-label="menos">−</button><input type="number" min="0" id="dev" value="0" inputmode="numeric"><button type="button" data-s="dev" data-d="1" aria-label="mais">+</button></div></div></div>
-<small>Com 0 apanhados a saída conta como grade.</small>
-<label style="margin-top:14px">Tamanho do maior peixe<select id="tam"><option value="">—</option><option value="p">Pequeno (até 1 kg)</option><option value="m">Médio (1 a 3 kg)</option><option value="g">Grande (mais de 3 kg)</option></select></label>
-<label>Notas<input id="notas" placeholder="Ex.: recorde pessoal, 4,2 kg"></label>
+<span class="lb">Toca na isca com que saiu o peixe</span>
+<div id="rapido" class="chips rap"></div>
+<div id="capt"></div><div id="resumoCapt"></div>
+<label style="margin-top:12px">Notas<input id="notas" placeholder="Ex.: recorde pessoal, 4,2 kg"></label>
 <button class="main" id="guardar">Guardar pescaria</button><button id="cancelar" class="grande" hidden>Cancelar edição</button><p id="msg" role="status"></p></section>
 </div>
 <div id="barra"><label style="margin-top:12px">Ver dados de<select id="filtro"></select></label></div>
@@ -204,7 +214,6 @@ const nome=p=>(p.zona?p.zona+' – ':'')+(p.local||'Sem nome');
 const grupos={
   'Pesqueiro':nome,
   'Técnica':p=>p.tecnica,
-  'Isca':p=>(p.isca||'').trim().toLowerCase()||null,
   'Maré':p=>p.c.mare,
   'Lua':p=>p.lua,
   'Altura do dia':p=>{const h=+p.hora.slice(0,2);return h<5?'Noite':h<9?'Amanhecer':h<12?'Manhã':h<17?'Tarde':h<21?'Entardecer':'Noite'},
@@ -217,7 +226,7 @@ function mostrar(){
   const opc=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
   $('filtro').innerHTML=opc('','Todos os pesqueiros')+nomes.map(n=>opc(n,n)).join('');
   $('filtro').value=nomes.includes(sel)?sel:'';
-  $('iscas').innerHTML=[...new Set(dados.map(p=>(p.isca||'').trim()).filter(Boolean))].map(i=>opc(i,i)).join('');
+  $('iscas').innerHTML=sugestoes('i').map(i=>opc(i,i)).join('');$('esps').innerHTML=sugestoes('e').map(i=>opc(i,i)).join('');
   $('guardados').innerHTML=opc('','Novo pesqueiro')+nomes.map(n=>opc(n,n)).join('');
   const vistos=dados.filter(p=>!$('filtro').value||nome(p)===$('filtro').value);
   const ok=vistos.filter(p=>p.num>0).length, pc=vistos.length?Math.round(ok/vistos.length*100):0;
@@ -227,7 +236,7 @@ function mostrar(){
     vistos.forEach(p=>{const k=f(p);if(!k)return;g[k]??={n:0,ok:0,px:0,t:0,pt:0};if(p.fim){g[k].t+=duracao(p);g[k].pt+=p.num}g[k].n++;g[k].ok+=p.num>0;g[k].px+=p.num});
     const l=Object.entries(g).sort((a,b)=>b[1].ok/b[1].n-a[1].ok/a[1].n||b[1].px/b[1].n-a[1].px/a[1].n);
     if(!l.length)continue;
-    if(['Maré','Lua','Altura do dia','Técnica','Isca'].includes(titulo)&&l[0][1].ok)tops+=`<div><span class="emo">${titulo==='Lua'?faseIcone(l[0][0]):{'Maré':MARE,'Altura do dia':SOL,'Técnica':ANZOL,'Isca':ISCA}[titulo]}</span>${esc(titulo)}<b>${esc(bn(titulo,l[0][0]))}</b>${l[0][1].ok} de ${l[0][1].n} com peixe</div>`;
+    if(['Maré','Lua','Altura do dia','Técnica'].includes(titulo)&&l[0][1].ok)tops+=`<div><span class="emo">${titulo==='Lua'?faseIcone(l[0][0]):{'Maré':MARE,'Altura do dia':SOL,'Técnica':ANZOL,'Isca':ISCA}[titulo]}</span>${esc(titulo)}<b>${esc(bn(titulo,l[0][0]))}</b>${l[0][1].ok} de ${l[0][1].n} com peixe</div>`;
     blocos+=`<h2><span>${{'Maré':MARE,'Lua':faseIcone('Quarto crescente'),'Altura do dia':SOL,'Vento':VENTO,'Ondulação':ONDA,'Técnica':ANZOL,'Isca':ISCA,'Pesqueiro':PIN}[titulo]||''} ${esc(titulo.toLowerCase())}</span></h2><section>`+l.map(([k,v])=>`<div class="cond"><span>${esc(bn(titulo,k))}</span><b>${Math.round(v.ok/v.n*100)}%</b></div><div class="bar"><i style="width:${v.ok/v.n*100}%"></i></div><small>${v.n} saída(s), ${v.px} peixe(s)${v.t?', '+(v.pt/v.t).toFixed(1)+' por hora':''}</small>`).join('')+'</section>';
   }
   const extra=blocoTamanhos(vistos)+blocoIsca(vistos);
@@ -239,7 +248,7 @@ function mostrar(){
     return `<article class="${p.num>0?'':'grade'}"><div class="topo"><div class="data"><b>${d.getDate()}</b><small>${d.toLocaleDateString('pt-PT',{month:'short',year:'2-digit'})}</small></div>
     <div><b>${esc(nome(p))}</b><br><small>${esc(p.hora)}${p.fim?' – '+esc(p.fim):''} ${esc(p.tecnica)}${p.isca?' · '+esc(p.isca):''}</small></div><div class="qt">${p.num>0?PEIXE+' '+esc(p.num):'Grade'}</div></div>
     <div class="chips">${chip(MARE,c.evolucao||c.mare)}${chip(faseIcone(p.lua),p.lua)}${chip(TEMP,c.temp,' °C')}${chip(VENTO,c.vento,' km/h '+esc(c.rumo))}</div>
-    <details><summary>Ver tudo</summary>${esc(p.especies)} <small>${esc(p.notas)}</small><div class="chips">${p.dev?`<span>${DEVOLVE} ${p.dev} devolvidos</span>`:''}${tamanho(p)?`<span>maior peixe: ${TAM[tamanho(p)].toLowerCase()}</span>`:''}</div><div class="chips">${chip('Marés:',c.picos)}${chip('Água',c.agua,' °C')}${chip('Ondas',c.onda,' m')}${chip('Pressão',c.pressao,' hPa')}${chip('Chuva',c.chuva,' mm')}${chip('Nuvens',c.nuvens,'%')}</div>
+    <details><summary>Ver tudo</summary>${esc(p.especies)} <small>${esc(p.notas)}</small>${detCapt(p)}<div class="chips">${chip('Marés:',c.picos)}${chip('Água',c.agua,' °C')}${chip('Ondas',c.onda,' m')}${chip('Pressão',c.pressao,' hPa')}${chip('Chuva',c.chuva,' mm')}${chip('Nuvens',c.nuvens,'%')}</div>
     <button data-r="${esc(p.id)}">Atualizar condições</button></details><div class="acoes"><button data-e="${esc(p.id)}">Editar</button><button data-x="${esc(p.id)}" class="perigo">Apagar</button></div></article>`}).join('')||'<p>Ainda não há saídas. Regista a primeira.</p>';
 }
 const svg=c=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${c}</svg>`;
@@ -289,9 +298,13 @@ function pagina(){
 }
 $('guardar').onclick=async()=>{
   const antigo=editId?dados.find(x=>x.id===editId):null, p={id:antigo?antigo.id:String(Date.now())};
-  ['dia','hora','fim','zona','local','tecnica','lat','lon','especies','isca','notas'].forEach(k=>p[k]=$(k).value);
-  p.num=Math.max(0,+$('num').value||0);const n0=k=>Math.max(0,Math.floor(+$(k).value||0));p.dev=Math.min(n0('dev'),p.num);p.tam=p.num>0?$('tam').value:'';
-  if(!p.dia||!p.hora||!p.fim||!p.lat||!p.lon||!p.local.trim()){$('msg').textContent='Preenche o dia, o início e o fim, dá um nome ao pesqueiro e marca o sítio no mapa.';return}
+  if($('novaisca').value.trim())addIsca();
+  ['dia','hora','fim','zona','local','tecnica','lat','lon','notas'].forEach(k=>p[k]=$(k).value);
+  p.capturas=capt.map(c=>({isca:c.isca||'',tam:c.tam||'',esp:(c.esp||'').trim(),dev:!!c.dev}));
+  p.iscas=[...iscasSel];p.num=p.capturas.length;p.dev=p.capturas.filter(c=>c.dev).length;
+  p.tam=['g','m','p'].find(t=>p.capturas.some(c=>c.tam===t))||'';
+  p.especies=[...new Set(p.capturas.map(c=>c.esp).filter(Boolean))].join(', ');p.isca=p.iscas.join(', ');
+    if(!p.dia||!p.hora||!p.fim||!p.lat||!p.lon||!p.local.trim()){$('msg').textContent='Preenche o dia, o início e o fim, dá um nome ao pesqueiro e marca o sítio no mapa.';return}
   $('guardar').disabled=true;$('msg').textContent='A buscar maré e tempo…';
   p.lua=lua(p.dia,p.hora);
   p.c=antigo&&!['dia','hora','fim','lat','lon'].some(k=>String(antigo[k])!==String(p[k]))?antigo.c:await condicoes(p);
@@ -299,16 +312,50 @@ $('guardar').onclick=async()=>{
   $('msg').textContent=antigo?'Alterações guardadas.':'Pescaria guardada.';gravar();mostrar();
   if(p.c.temp==null||!p.c.mare)$('msg').textContent='Guardada, mas faltam dados. Tenta “Atualizar condições” mais tarde.';
   modoEdicao(false);$('guardar').disabled=false;
-  ['num','dev','especies','isca','notas'].forEach(k=>$(k).value=['num','dev'].includes(k)?0:'');$('tam').value='';
+  limparForm();
   $('filtro').value='';mostrar();location.hash='saidas';
 };
-let editId=null, entrarEdicao=false;
+let editId=null, entrarEdicao=false, iscasSel=[], capt=[];
+const TAMS=[['','Tamanho'],['p','Pequeno, até 1 kg'],['m','Médio, 1–3 kg'],['g','Grande, 3+ kg']];
+function rendIscas(){
+  $('iscasLev').innerHTML=iscasSel.map((b,i)=>`<span>${esc(b)} <button type="button" class="x" data-ri="${i}" aria-label="remover isca">×</button></span>`).join('')||'<small>Ainda sem iscas.</small>';
+  $('rapido').innerHTML=iscasSel.map((b,i)=>`<button type="button" data-ai="${i}">+ ${esc(b)}</button>`).join('')+'<button type="button" data-ai="-1">+ sem isca</button>';
+}
+function rendResumo(){
+  const n=capt.length,d=capt.filter(c=>c.dev).length,por={};capt.forEach(c=>{const k=c.isca||'sem isca';por[k]=(por[k]||0)+1});
+  $('resumoCapt').innerHTML=n?`<b>${n} peixe${n>1?'s':''}</b>${d?` · ${d} devolvido${d>1?'s':''}`:''}<br><small>${Object.entries(por).map(([k,v])=>`${esc(k)} ${v}`).join(' · ')}</small>`:'<small>Sem peixes: a saída conta como grade.</small>';
+}
+function rendCapt(){
+  const opts=sel=>'<option value="">sem isca</option>'+iscasSel.map(b=>`<option${b===sel?' selected':''}>${esc(b)}</option>`).join('');
+  $('capt').innerHTML=capt.map((c,i)=>`<article class="peixe"><div class="topo"><b>Peixe ${i+1}</b><button type="button" class="x" style="margin-left:auto" data-rc="${i}" aria-label="remover peixe">×</button></div>
+    <div class="row"><label>Isca<select data-ci="${i}" data-k="isca">${opts(c.isca)}</select></label><label>Tamanho<select data-ci="${i}" data-k="tam">${TAMS.map(([v,t])=>`<option value="${v}"${c.tam===v?' selected':''}>${t}</option>`).join('')}</select></label></div>
+    <div class="row"><label>Espécie<input data-ci="${i}" data-k="esp" list="esps" value="${esc(c.esp||'')}" placeholder="ex.: robalo"></label><label class="chk"><input type="checkbox" data-ci="${i}" data-k="dev"${c.dev?' checked':''}> Devolvido</label></div></article>`).join('');
+  rendResumo();
+}
+function addIsca(){
+  const v=$('novaisca').value.trim();if(!v)return;
+  if(!iscasSel.some(x=>x.toLowerCase()===v.toLowerCase()))iscasSel.push(v);
+  $('novaisca').value='';rendIscas();rendCapt();
+}
+$('addisca').onclick=addIsca;
+$('novaisca').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addIsca()}};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-ri],button[data-ai],button[data-rc]');if(!b)return;
+  const d=b.dataset;
+  if(d.ri!=null){const n=iscasSel.splice(+d.ri,1)[0];capt.forEach(c=>{if(c.isca===n)c.isca=''});rendIscas();rendCapt()}
+  else if(d.ai!=null){capt.push({isca:+d.ai>=0?iscasSel[+d.ai]:'',tam:'',esp:'',dev:false});rendCapt()}
+  else if(d.rc!=null){capt.splice(+d.rc,1);rendCapt()}
+});
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{
+  const t=e.target,c=t.dataset?.ci!=null?capt[+t.dataset.ci]:null;if(!c)return;
+  c[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;rendResumo();
+}));
 function modoEdicao(on){if(!on)editId=null;$('guardar').textContent=on?'Guardar alterações':'Guardar pescaria';$('cancelar').hidden=!on;$('titreg').textContent=on?'editar pescaria':'nova pescaria'}
-function limparForm(){['num','dev'].forEach(k=>$(k).value=0);['especies','isca','notas'].forEach(k=>$(k).value='');$('tam').value='';const h=new Date().getHours();$('hora').value=String(h).padStart(2,'0')+':00';$('fim').value=String((h+3)%24).padStart(2,'0')+':00';$('dia').value=iso(new Date())}
+function limparForm(){iscasSel=[];capt=[];$('notas').value='';$('novaisca').value='';rendIscas();rendCapt();const h=new Date().getHours();$('hora').value=String(h).padStart(2,'0')+':00';$('fim').value=String((h+3)%24).padStart(2,'0')+':00';$('dia').value=iso(new Date())}
 function editar(id){
   const p=dados.find(x=>x.id===id);if(!p)return;
-  ['dia','hora','fim','zona','local','tecnica','isca','especies','notas'].forEach(k=>$(k).value=p[k]||'');
-  $('num').value=p.num||0;$('dev').value=p.dev||0;$('tam').value=tamanho(p);$('guardados').value='';$('msg').textContent='';
+  ['dia','hora','fim','zona','local','tecnica','notas'].forEach(k=>$(k).value=p[k]||'');
+  iscasSel=[...(p.iscas||[])];capt=(p.capturas||[]).map(c=>({...c}));rendIscas();rendCapt();$('guardados').value='';$('msg').textContent='';
   editId=id;marcar(p.lat,p.lon,15);modoEdicao(true);entrarEdicao=true;location.hash='registar';
 }
 $('cancelar').onclick=()=>{modoEdicao(false);limparForm();location.hash='saidas'};
@@ -382,24 +429,43 @@ $('gps').onclick=()=>navigator.geolocation?.getCurrentPosition(g=>marcar(g.coord
 $('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(dados)],{type:'application/json'}));a.download='fishmetric.json';a.click()};
 $('imp').onchange=async e=>{try{
   const novos=JSON.parse(await e.target.files[0].text()).filter(p=>p.id&&p.dia&&p.hora&&p.c);
-  const ids=new Set(dados.map(p=>p.id));dados.push(...novos.filter(p=>!ids.has(p.id)));gravar();mostrar();
+  novos.forEach(migrar);const ids=new Set(dados.map(p=>p.id));dados.push(...novos.filter(p=>!ids.has(p.id)));gravar();mostrar();
 }catch(err){$('msg').textContent='Esse ficheiro não é uma cópia válida.'}};
 const ISCA=svg(L1('M3 17c3-7 6 3 9-3s6 3 9-4',O)+`<circle cx="19" cy="7" r="2" fill="${C}"/>`);
 const DEVOLVE=svg(L1('M4 12a8 8 0 0 1 14-5M20 12a8 8 0 0 1-14 5',C)+L1('M18 3v4h-4M6 21v-4h4',O));
 const bn=(t,k)=>t==='Isca'?k.replace(/^./,c=>c.toUpperCase()):k;
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const iscasDa=p=>p.iscas&&p.iscas.length?p.iscas:(p.isca?p.isca.split(',').map(x=>x.trim()).filter(Boolean):[]);
+function sugestoes(t){const s=new Set();dados.forEach(p=>{if(t==='i'){iscasDa(p).forEach(x=>s.add(x));(p.capturas||[]).forEach(c=>c.isca&&s.add(c.isca))}else{(p.capturas||[]).forEach(c=>c.esp&&s.add(c.esp.trim()));(p.especies||'').split(',').forEach(x=>x.trim()&&s.add(x.trim()))}});return [...s].sort()}
+function migrar(p){
+  if(p.capturas)return p;
+  const l=iscasDa(p),t=tamanho(p),uma=l.length===1?l[0]:'';
+  p.iscas=l;p.capturas=Array.from({length:p.num||0},(_,i)=>({isca:uma,tam:i===0?t:'',esp:'',dev:i<(p.dev||0)}));
+  return p;
+}
 function blocoIsca(v){
-  const g={};v.forEach(p=>{const k=(p.isca||'').trim().toLowerCase();if(!k)return;const x=g[k]??={n:0,ok:0,px:0};x.n++;x.ok+=p.num>0;x.px+=p.num});
+  const g={};
+  v.forEach(p=>{
+    const lev=[...new Set(iscasDa(p).map(x=>x.toLowerCase()))], vistos=new Set();
+    lev.forEach(k=>{(g[k]??={n:0,ok:0,px:0,gr:0}).n++});
+    (p.capturas||[]).forEach(c=>{const k=(c.isca||'').trim().toLowerCase();if(!k)return;const x=g[k]??={n:0,ok:0,px:0,gr:0};x.px++;if(c.tam==='g')x.gr++;vistos.add(k)});
+    vistos.forEach(k=>g[k].ok++);
+  });
   const l=Object.entries(g).filter(([,x])=>x.n>=2).map(([k,x])=>({k,...x,pts:(x.ok+1)/(x.n+2)})).sort((a,b)=>b.pts-a.pts||b.px/b.n-a.px/a.n);
-  const m=l[0];
-  return '<h2><span>melhor isca</span></h2><section>'+(m?`<div class="isca"><span class="emo">${ISCA}</span><b>${esc(bn('Isca',m.k))}</b><small>${Math.round(m.ok/m.n*100)}% das saídas com peixe, média de ${(m.px/m.n).toFixed(1)} por saída (${m.n} saídas)</small></div>`+l.slice(1,5).map(x=>`<div class="cond"><span>${esc(bn('Isca',x.k))}</span><b>${Math.round(x.ok/x.n*100)}%</b></div><div class="bar"><i style="width:${x.ok/x.n*100}%"></i></div>`).join(''):'<small>Regista a mesma isca em pelo menos 2 saídas para veres qual funciona melhor.</small>')+'</section>';
+  const m=l[0], semLig=!v.some(p=>(p.capturas||[]).some(c=>c.isca));
+  return '<h2><span>melhor isca</span></h2><section>'+(m?`<div class="isca"><span class="emo">${ISCA}</span><b>${esc(bn('Isca',m.k))}</b><small>${Math.round(m.ok/m.n*100)}% das saídas em que a levaste deram peixe com ela, ${(m.px/m.n).toFixed(1)} peixes por saída (${m.n} saídas)</small></div>`+l.slice(0,6).map(x=>`<div class="cond"><span>${esc(bn('Isca',x.k))}</span><b>${Math.round(x.ok/x.n*100)}%</b></div><div class="bar"><i style="width:${x.ok/x.n*100}%"></i></div><small>${x.px} peixe(s) em ${x.n} saídas${x.gr?`, ${x.gr} grande(s)`:''}</small>`).join(''):(semLig?'<small>Em New Trip, junta as iscas que levas e toca na isca com que sai cada peixe. Depois comparo-as aqui.</small>':'<small>Leva a mesma isca em pelo menos 2 saídas para veres a comparação.</small>'))+'</section>';
 }
 const TAM={p:'Pequeno, até 1 kg',m:'Médio, 1 a 3 kg',g:'Grande, mais de 3 kg'};
 const tamanho=p=>p.tam||(p.kg2>0?'m':p.kg1>0?'p':'');
+function detCapt(p){
+  const por={};(p.capturas||[]).forEach(c=>{const k=c.isca||'sem isca';por[k]=(por[k]||0)+1});
+  const esp=[...new Set((p.capturas||[]).map(c=>(c.esp||'').trim()).filter(Boolean))], l=iscasDa(p);
+  return `<div class="chips">${l.length?`<span>levou: ${esc(l.join(', '))}</span>`:''}${Object.entries(por).map(([k,n])=>`<span>${esc(k)}: ${n}</span>`).join('')}${p.dev?`<span>${DEVOLVE} ${p.dev} devolvido(s)</span>`:''}${tamanho(p)?`<span>maior: ${esc(TAM[tamanho(p)].toLowerCase())}</span>`:''}${esp.length?`<span>${esc(esp.join(', '))}</span>`:''}</div>`;
+}
 function blocoTamanhos(v){
   const n=v.reduce((t,p)=>t+p.num,0);if(!n)return '';
-  const dev=v.reduce((t,p)=>t+(p.dev||0),0), c={p:0,m:0,g:0};v.forEach(p=>{const k=tamanho(p);if(k)c[k]++});
-  return `<h2><span>capturas</span></h2><div class="melhor"><div><span class="emo">${DEVOLVE}</span><b>${dev}</b>devolvidos (${Math.round(dev/n*100)}%)</div><div><span class="emo">${PEIXE}</span><b>${c.p} · ${c.m} · ${c.g}</b>saídas por maior peixe: pequeno, médio, grande</div></div>`;
+  const dev=v.reduce((t,p)=>t+(p.dev||0),0), c={p:0,m:0,g:0};v.forEach(p=>(p.capturas||[]).forEach(f=>{if(f.tam)c[f.tam]++}));
+  return `<h2><span>capturas</span></h2><div class="melhor"><div><span class="emo">${DEVOLVE}</span><b>${dev}</b>devolvidos (${Math.round(dev/n*100)}%)</div><div><span class="emo">${PEIXE}</span><b>${c.p} · ${c.m} · ${c.g}</b>peixes por tamanho: pequeno, médio, grande</div></div>`;
 }
 const hh=h=>String(h).padStart(2,'0')+':00', rot=p=>p>=75?'Excelente':p>=60?'Boa':p>=45?'Razoável':'Fraca';
 const PORTO={nome:'Porto',lat:41.16,lon:-8.72};
@@ -591,6 +657,7 @@ async function enviar(){
     $('estado').textContent='Folha atualizada.';return true;
   }catch(e){$('estado').textContent='Não foi possível enviar. Volto a tentar quando abrires a app.';return false}
 }
+dados.forEach(migrar);rendIscas();rendCapt();
 $('folha').value=ler('fishmetricFolha')||'';
 $('folha').onchange=e=>{try{localStorage.setItem('fishmetricFolha',e.target.value.trim())}catch(x){}enviar()};
 $('enviar').onclick=enviar;
