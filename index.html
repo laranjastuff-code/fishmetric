@@ -2,7 +2,7 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Fishmetric</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -116,6 +116,17 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 article.peixe select{padding:12px 8px}article.peixe{box-shadow:none;background:var(--bg);margin-top:12px;padding:14px}
 .chk{display:flex;align-items:center;gap:10px;margin-top:24px;color:var(--ink)}.chk input{width:22px;height:22px;margin:0;flex:none}
 #resumoCapt{margin:14px 2px 6px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;overflow-x:hidden}
+body{max-width:100vw;overflow-x:hidden;overscroll-behavior-x:none}
+input,select,textarea{font-size:16px}
+#mapawrap{position:relative}
+#mapabtns{display:flex;gap:8px;margin-top:8px}#mapabtns button{flex:1}
+#mapawrap.cheio{position:fixed;inset:0;z-index:2500;background:var(--bg)}
+#mapawrap.cheio #mapa{height:100%;border-radius:0;margin:0}
+#mapawrap.cheio #mapabtns{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:1200;margin:0}
+#mapawrap.cheio #mapabtns button{box-shadow:0 6px 18px #0f3c5040;background:#fff;padding:14px}#mapawrap.cheio #mapabtns #ampliar{background:linear-gradient(135deg,#ff8a57,#ff6a33);color:#fff;font-weight:600}
+.pin{background:none;border:0;filter:drop-shadow(0 3px 3px #0006)}
+.leaflet-tooltip{font:600 14px Outfit,sans-serif;color:var(--navy);border:0;border-radius:10px;box-shadow:0 4px 12px #0f3c5030}
 </style>
 </head>
 <body>
@@ -138,7 +149,7 @@ article.peixe select{padding:12px 8px}article.peixe{box-shadow:none;background:v
 <button id="gps">Estou aqui</button>
 <label style="margin-top:10px">Pesqueiros já guardados<select id="guardados"></select></label>
 <label>Nome do pesqueiro<input id="local" placeholder="Ex.: Molhe sul"></label>
-<small>Toca no mapa para marcar o sítio exato.</small><div id="mapa"></div>
+<small id="dica">Toca no mapa para marcar o sítio. Podes arrastar o pino para afinar.</small><div id="mapawrap"><div id="mapa"></div><div id="mapabtns"><button type="button" id="ampliar">Ampliar mapa</button><button type="button" id="gps2">Estou aqui</button></div></div>
 <input type="hidden" id="lat"><input type="hidden" id="lon"></section>
 <h2><span>como</span></h2><section>
 <label>Técnica de pesca<select id="tecnica"><option>Surfcasting</option><option>Spinning</option><option>Peão</option><option>Boia</option><option>Chumbadinha</option><option>Fundo</option><option>Jigging</option><option>Corrico</option><option>Outra</option></select></label>
@@ -226,7 +237,7 @@ function mostrar(){
   const opc=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
   $('filtro').innerHTML=opc('','Todos os pesqueiros')+nomes.map(n=>opc(n,n)).join('');
   $('filtro').value=nomes.includes(sel)?sel:'';
-  $('iscas').innerHTML=sugestoes('i').map(i=>opc(i,i)).join('');$('esps').innerHTML=sugestoes('e').map(i=>opc(i,i)).join('');
+  desenharSalvos();$('iscas').innerHTML=sugestoes('i').map(i=>opc(i,i)).join('');$('esps').innerHTML=sugestoes('e').map(i=>opc(i,i)).join('');
   $('guardados').innerHTML=opc('','Novo pesqueiro')+nomes.map(n=>opc(n,n)).join('');
   const vistos=dados.filter(p=>!$('filtro').value||nome(p)===$('filtro').value);
   const ok=vistos.filter(p=>p.num>0).length, pc=vistos.length?Math.round(ok/vistos.length*100):0;
@@ -294,7 +305,8 @@ function pagina(){
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+id));
   $('barra').hidden=id!=='saidas'&&id!=='estatisticas';
   if(id==='registar'){if(entrarEdicao)entrarEdicao=false;else if(editId){modoEdicao(false);limparForm()}}
-  scrollTo(0,0);if(id==='previsao')abrirForecast();if(id==='inicio')semanaHome();if(id==='registar')setTimeout(()=>mapa?.invalidateSize(),50);
+  if(mapa&&$('mapawrap').classList.contains('cheio'))ampliar(false);
+  scrollTo(0,0);if(id==='previsao')abrirForecast();if(id==='inicio')semanaHome();if(id==='registar')setTimeout(()=>{mapa?.invalidateSize();ajustarMapa()},50);
 }
 $('guardar').onclick=async()=>{
   const antigo=editId?dados.find(x=>x.id===editId):null, p={id:antigo?antigo.id:String(Date.now())};
@@ -390,18 +402,42 @@ $('rst2').onclick=e=>confirmar(e.target,'Apagar tudo e recomeçar? Toca outra ve
   try{localStorage.clear()}catch(err){}
   location.hash='';location.reload();
 });
-let mapa, ponto;
+let mapa, ponto, salvos, ajustado=false;
 if(window.L){
   const esri=n=>L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`,{maxZoom:18,attribution:'Mapa © Esri e fornecedores'});
-  const sat=esri('World_Imagery'), ruas=esri('World_Street_Map');
-  mapa=L.map('mapa',{layers:[sat]}).setView([39.6,-8.5],6);
-  L.control.layers({'Satélite':sat,'Estradas':ruas}).addTo(mapa);
+  const sat=esri('World_Imagery'), ruas=esri('World_Street_Map'), nomes=esri('Reference/World_Boundaries_and_Places');
+  mapa=L.map('mapa',{layers:[sat,nomes],dragging:!L.Browser.mobile}).setView([39.6,-8.5],6);
+  L.control.layers({'Satélite':sat,'Estradas':ruas},{'Nomes':nomes}).addTo(mapa);
+  L.control.scale({imperial:false}).addTo(mapa);
   mapa.on('click',e=>{$('guardados').value='';marcar(e.latlng.lat,e.latlng.wrap().lng)});
+  if(L.Browser.mobile)$('dica').textContent='Toca no mapa para marcar o sítio e arrasta o pino para afinar. Com dois dedos mexes no mapa; em Ampliar usas um só.';
 }else $('mapa').textContent='O mapa não carregou. Precisa de internet: abre a app no Safari ou no ícone do ecrã principal (não dentro do chat).';
+const pinIcon=window.L?L.divIcon({className:'pin',html:'<svg viewBox="0 0 24 32" width="34" height="44"><path d="M12 31S2 19 2 11a10 10 0 0 1 20 0c0 8-10 20-10 20z" fill="#ff7a45" stroke="#fff" stroke-width="2"/><circle cx="12" cy="11" r="4" fill="#fff"/></svg>',iconSize:[34,44],iconAnchor:[17,42]}):null;
+function desenharSalvos(){
+  if(!mapa)return;
+  salvos?.remove();salvos=L.layerGroup().addTo(mapa);
+  const mp=new Map();dados.forEach(p=>{if(p.lat&&p.lon)mp.set(nome(p),p)});
+  mp.forEach((p,k)=>L.circleMarker([+p.lat,+p.lon],{radius:9,color:'#fff',weight:3,fillColor:'#0e8fb0',fillOpacity:1,bubblingMouseEvents:false}).bindTooltip(k,{direction:'top'}).on('click',()=>{$('zona').value=p.zona||'';$('local').value=p.local||'';$('guardados').value=k;marcar(+p.lat,+p.lon,15)}).addTo(salvos));
+}
+function ajustarMapa(){
+  if(!mapa||ajustado||ponto||editId)return;
+  const pts=dados.filter(p=>p.lat&&p.lon).map(p=>[+p.lat,+p.lon]);
+  if(pts.length){mapa.fitBounds(L.latLngBounds(pts),{maxZoom:12,padding:[30,30]});ajustado=true}
+}
+function ampliar(on){
+  if(!mapa)return;
+  $('mapawrap').classList.toggle('cheio',on);document.body.style.overflow=on?'hidden':'';
+  $('ampliar').textContent=on?'Concluir':'Ampliar mapa';
+  if(L.Browser.mobile)on?mapa.dragging.enable():mapa.dragging.disable();
+  setTimeout(()=>mapa.invalidateSize(),60);
+}
+$('ampliar').onclick=()=>ampliar(!$('mapawrap').classList.contains('cheio'));
+$('gps2').onclick=()=>$('gps').click();
 function marcar(a,o,zoom){
   $('lat').value=(+a).toFixed(5);$('lon').value=(+o).toFixed(5);
   if(!mapa)return;
-  ponto?.remove();ponto=L.circleMarker([a,o],{radius:9,color:'#fff',fillColor:'#d9480f',fillOpacity:1}).addTo(mapa);
+  if(ponto)ponto.setLatLng([a,o]);
+  else{ponto=L.marker([a,o],{icon:pinIcon,draggable:true,zIndexOffset:1000}).addTo(mapa);ponto.on('dragend',()=>{const l=ponto.getLatLng();$('guardados').value='';marcar(l.lat,l.wrap().lng)})}
   if(zoom)mapa.setView([a,o],zoom);
 }
 let espera, pedido=0;
@@ -425,7 +461,7 @@ $('guardados').onchange=e=>{
   if(p){$('zona').value=p.zona||'';$('local').value=p.local;marcar(p.lat,p.lon,15)}
 };
 $('filtro').onchange=mostrar;
-$('gps').onclick=()=>navigator.geolocation?.getCurrentPosition(g=>marcar(g.coords.latitude,g.coords.longitude,15),()=>$('msg').textContent='Não consegui a localização. Marca no mapa.');
+$('gps').onclick=()=>{$('msg').textContent='A obter a localização…';navigator.geolocation?.getCurrentPosition(g=>{marcar(g.coords.latitude,g.coords.longitude,16);$('msg').textContent='Localização marcada (precisão de cerca de '+Math.round(g.coords.accuracy)+' m). Arrasta o pino para afinar.'},()=>$('msg').textContent='Não consegui a localização. Marca no mapa.',{enableHighAccuracy:true,timeout:15000})};
 $('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(dados)],{type:'application/json'}));a.download='fishmetric.json';a.click()};
 $('imp').onchange=async e=>{try{
   const novos=JSON.parse(await e.target.files[0].text()).filter(p=>p.id&&p.dia&&p.hora&&p.c);
